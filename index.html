@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>陳冠錡老師課表 (115學年晴光班與晨月班)</title>
+    
+    
+    
+    <style>
+        :root {
+            --primary: #3a5a40;
+            --primary-light: #588157;
+            --accent: #e76f51;
+            --accent-gold: #e9c46a;
+            --bg-main: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-dark: #2f3e46;
+            --text-muted: #6c757d;
+            --border-color: #e9ecef;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.1);
+            --radius-md: 12px;
+            --radius-lg: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #3a5a40 0%, #344e41 100%);
+            color: #fff;
+            padding: 28px 28px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #dad7cd;
+            font-size: 0.95rem;
+        }
+
+        .header-badge {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        /* 控制列 */
+        .controls-bar {
+            background: var(--bg-card);
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .month-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #f1f3f5;
+            border-color: #ced4da;
+        }
+
+        .current-month-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .filter-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tag-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* 標籤圖例說明 Legend */
+        .legend-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(58, 90, 64, 0.05);
+            padding: 10px 18px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-title {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-chip {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* 月曆網格 */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .weekday-header {
+            background: #e9ecef;
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-dark);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .weekday-header.weekend {
+            color: #c1121f;
+        }
+
+        .day-cell {
+            background: var(--bg-card);
+            border-radius: 10px;
+            min-height: 120px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease;
+        }
+
+        .day-cell.overnight-day {
+            background: #fffdfa;
+            border: 1.5px solid #f59e0b;
+        }
+
+        .day-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .day-cell.other-month {
+            opacity: 0.35;
+            background: #f1f3f5;
+        }
+
+        .day-number {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .day-cell.weekend .day-number {
+            color: #c1121f;
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .event-item {
+            font-size: 0.76rem;
+            padding: 4px 6px;
+            border-radius: 5px;
+            line-height: 1.3;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 標準校內/單日活動 */
+        .event-qingguang {
+            background: #ffe8d6;
+            color: #a44a00;
+            border-left: 3px solid #d97706;
+        }
+
+        .event-chenyue {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-left: 3px solid #0284c7;
+        }
+
+        /* 移地住宿/全天不在校過夜行程（強烈漸層標籤） */
+        .event-overnight-qingguang {
+            background: linear-gradient(135deg, #e76f51 0%, #d97706 100%) !important;
+            color: #ffffff !important;
+            border-left: 4px solid #9a031e !important;
+            font-weight: 700 !important;
+            box-shadow: 0 2px 5px rgba(217, 119, 6, 0.3);
+        }
+
+        .event-overnight-chenyue {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+            color: #ffffff !important;
+            border-left: 4px solid #075985 !important;
+            font-weight: 700 !important;
+            box-shadow: 0 2px 5px rgba(2, 132, 199, 0.3);
+        }
+
+        .event-school {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 3px solid #4caf50;
+        }
+
+        .event-holiday {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 3px solid #f44336;
+        }
+
+        /* 跳轉高亮脈衝 */
+        @keyframes pulseHighlight {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 111, 81, 0.7); }
+            50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(231, 111, 81, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 111, 81, 0); }
+        }
+
+        .highlight-pulse {
+            animation: pulseHighlight 1.2s ease-in-out 2;
+            border: 2px solid var(--accent) !important;
+            background-color: #fff3ed !important;
+            z-index: 10;
+        }
+
+        /* 課程內容導覽面板 */
+        .milestone-panel {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .milestone-panel h2 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .milestone-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .milestone-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .milestone-card {
+            background: #fff8f0;
+            border: 1px solid #ffe8d6;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            border-left: 4px solid #e76f51;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .milestone-card.card-chenyue {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+            border-left-color: #0284c7;
+        }
+
+        .milestone-card.card-overnight-qingguang {
+            background: linear-gradient(135deg, #fff5eb 0%, #ffedd5 100%);
+            border-left: 5px solid #d97706;
+        }
+
+        .milestone-card.card-overnight-chenyue {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 5px solid #0284c7;
+        }
+
+        .milestone-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .milestone-card h3 {
+            font-size: 0.96rem;
+            color: #9a031e;
+            margin-bottom: 4px;
+        }
+
+        .milestone-card.card-chenyue h3 {
+            color: #0369a1;
+        }
+
+        .milestone-card p {
+            font-size: 0.85rem;
+            color: var(--text-dark);
+        }
+
+        .action-hint {
+            font-size: 0.75rem;
+            color: #d97706;
+            font-weight: 600;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .milestone-card.card-chenyue .action-hint {
+            color: #0284c7;
+        }
+
+        /* 頁尾與隱密入口 */
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            padding: 16px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+        }
+
+        .secret-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(108, 117, 125, 0.25);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .secret-dot:hover {
+            background: rgba(231, 111, 81, 0.6);
+        }
+
+        /* 彈出Modal 私密細節視窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 580px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.2s ease;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: #f1f3f5;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+        .modal-body {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+
+        .teacher-only-badge {
+            display: inline-block;
+            background: #ffe8d6;
+            color: #d97706;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .calendar-grid { gap: 4px; }
+            .day-cell { min-height: 85px; padding: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>陳冠錡老師課表</h1>
+            <p>115學年 晴光班 & 晨月班 戶外挑戰與山野教育行程彙整</p>
+        </div>
+        <div class="header-badge">
+            狀態：115學年全校對帳核定版
+        </div>
+    </header>
+
+    <div class="controls-bar">
+        <div class="month-selector">
+            <button class="btn" onclick="changeMonth(-1)">‹ 上個月</button>
+            <div class="current-month-title" id="monthDisplay">2026 年 8 月</div>
+            <button class="btn" onclick="changeMonth(1)">下個月 ›</button>
+        </div>
+        <div class="filter-tags">
+            <button class="tag-btn active" onclick="filterEvents('all', this)">全部行程</button>
+            <button class="tag-btn" onclick="filterEvents('qingguang', this)">晴光班戶外挑戰</button>
+            <button class="tag-btn" onclick="filterEvents('chenyue', this)">晨月班戶外挑戰</button>
+            <button class="tag-btn" onclick="filterEvents('school', this)">學校行事曆與放假</button>
+            <a href="outdoor-calendar-115.ics" download class="tag-btn" style="background:#e76f51; color:#fff; border-color:#e76f51; text-decoration:none; font-weight:bold;">📅 下載 Google / iCal 日曆</a>
+        </div>
+    </div>
+
+    <!-- 圖例說明 Legend -->
+    <div class="legend-bar">
+        <span class="legend-title">行程圖例：</span>
+        <div class="legend-item">
+            <span class="legend-chip" style="background:#ffe8d6; color:#a44a00; border-left:3px solid #d97706;">晴光班校內/郊山</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-chip" style="background:#e0f2fe; color:#0369a1; border-left:3px solid #0284c7;">晨月班校內/郊山</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-chip" style="background:linear-gradient(135deg, #e76f51, #d97706); color:#fff;">⛺ 晴光班全天移地過夜</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-chip" style="background:linear-gradient(135deg, #0284c7, #0369a1); color:#fff;">⛺ 晨月班全天移地過夜</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-chip" style="background:#e8f5e9; color:#2e7d32; border-left:3px solid #4caf50;">全校學期與節慶</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-chip" style="background:#ffebee; color:#c62828; border-left:3px solid #f44336;">國定連假與四季假期</span>
+        </div>
+    </div>
+
+    <!-- 月曆網格 -->
+    <div class="calendar-grid" id="calendarGrid">
+        <!-- JS 動態渲染 -->
+    </div>
+
+    <!-- 晴光班 & 晨月班 戶外挑戰課程導覽面板 -->
+    <div class="milestone-panel">
+        <h2>🧭 晴光班 & 晨月班 戶外挑戰課程內容與節點</h2>
+        <div class="milestone-subtitle">點選下方課程內容自動跳轉至月曆位置（深色卡片為全天移地過夜行程）：</div>
+        
+        <div class="milestone-list" id="milestoneList">
+            <!-- JS 動態渲染 -->
+        </div>
+    </div>
+
+    <footer>
+        <span>© 慈心華德福實驗高中 山野教育與戶外挑戰專題</span>
+        <span class="secret-dot" title="系統授權點" onclick="triggerSecretLogin()"></span>
+    </footer>
+</div>
+
+<!-- 教師私密備課細節 Modal 彈出視窗 -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <span class="teacher-only-badge" id="modalBadge">🎓 陳冠錡老師 專屬私密備課細節</span>
+                <h3 id="modalTitle">課程標題</h3>
+            </div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- 備課內容與眉角細節 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    const AUTHORIZED_TEACHER_EMAIL = 'guan7chen@gmail.com';
+
+    // 115 學年完整校對數據（新增 9/29 晴光班桃源谷負重訓練）
+    const eventsData = [
+        // 2026/08
+        { date: '2026-08-15', shortTitle: '親師【晴光班】親師說明會', fullTitle: '晴光班 戶外挑戰親師說明會', type: 'qingguang', isOvernight: false, teacherDetails: '<b>時間：</b>下午時段（結合115學年秋季家庭工作日）<br><b>【備課眉角】：</b>調查家長意願/經驗，說明協助人數評估；提供裝備採購指標防買錯。' },
+        { date: '2026-08-15', shortTitle: '秋季家庭工作日', fullTitle: '115學年秋季家庭工作日', type: 'school', isOvernight: false },
+        { date: '2026-08-17', shortTitle: '專二【晴光班】戶外挑戰說明', fullTitle: '晴光班 學生戶外挑戰說明', type: 'qingguang', isOvernight: false, teacherDetails: '<b>時間：</b>專二時段 (11:35-12:15)<br><b>【備課眉角】：</b>對八年級全班說明山行挑戰精神、意願調查、發放說明會通知單。' },
+        { date: '2026-08-17', shortTitle: '秋季開學/秋1週', fullTitle: '秋季學期開學/秋1週', type: 'school', isOvernight: false },
+
+        // 2026/09
+        { date: '2026-09-07', shortTitle: '專四【晴光班】天幕搭設練習', fullTitle: '晴光班 天幕與帳篷搭設練習', type: 'qingguang', isOvernight: false, teacherDetails: '<b>時間：</b>專四 ＋ 結束圈時段<br><b>【備課眉角】：</b>校內草地分組實做 4x4 天幕與營繩結。' },
+        { date: '2026-09-21', shortTitle: '專一【晴光班】第一次裝檢', fullTitle: '晴光班 第一次裝備檢查', type: 'qingguang', isOvernight: false, teacherDetails: '<b>時間：</b>專一~專二 (10:50-12:15)<br><b>【備課眉角】：</b>全班大背包、雨衣雨褲與保暖衣物初檢打包。' },
+        { date: '2026-09-25', shortTitle: '中秋節放假', fullTitle: '中秋節放假', type: 'holiday', isOvernight: false },
+        { date: '2026-09-28', shortTitle: '教師節放假', fullTitle: '教師節放假', type: 'holiday', isOvernight: false },
+        { date: '2026-09-29', shortTitle: '【晴光班】桃源谷負重訓練', fullTitle: '晴光班 桃源谷重訓一日 (冬山-大溪-桃源谷-大里)', type: 'qingguang', isOvernight: false, teacherDetails: '<b>時間：</b>全天 (06:40冬山站集合)<br><b>【個人裝備】：</b>水4000cc、兩截式雨衣褲、保暖外套、遮陽帽、墨鏡。<br><b>【公裝】：</b>小組急救包、大人無線電145.00MHz與大急救包。<br><b>【車次】：</b>去程4123(06:59)/回程4198(16:15)。' },
+
+        // 2026/10
+        { date: '2026-10-01', shortTitle: '給學生食材記錄表', fullTitle: '晴光班 發放學生食材紀錄表', type: 'qingguang', isOvernight: false, teacherDetails: '發放日常份量調查表，記錄每餐米量與習慣。' },
+        { date: '2026-10-02', shortTitle: '全校秋季節慶', fullTitle: '全校秋季節慶', type: 'school', isOvernight: false },
+        { date: '2026-10-02', shortTitle: '【晨月班】桃源谷負重訓練', fullTitle: '晨月班 桃源谷重訓一日 (秋七週)', type: 'chenyue', isOvernight: false, teacherDetails: '晨月班桃源谷負重體能訓練。<br><b>【個人裝備】：</b>水4000cc、兩截式雨衣褲、保暖外套、遮陽帽、墨鏡。<br><b>【公裝】：</b>小組急救包、大人無線電145.00MHz與大急救包。' },
+        { date: '2026-10-05', shortTitle: '主課【晴光班】第二次裝檢與菜單', fullTitle: '晴光班 第二次裝檢、菜單規劃＆炊事課程', type: 'qingguang', isOvernight: false, teacherDetails: '主課時段：重裝背包秤重與 4天 8餐菜單審查。' },
+        { date: '2026-10-06', shortTitle: '午餐【晴光班】菜單確認', fullTitle: '晴光班 菜單最終核定', type: 'qingguang', isOvernight: false, teacherDetails: '午餐時段核定菜單與採購清單、公裝分工。' },
+        { date: '2026-10-07', shortTitle: '【晴光班】校內炊事練習', fullTitle: '晴光班 校內野外炊事演練', type: 'qingguang', isOvernight: false, teacherDetails: '校內草地野外炊事演練與蜘蛛爐控火煮飯技巧。' },
+        { date: '2026-10-08', shortTitle: '主課【晴光班】行前總檢查', fullTitle: '晴光班 加羅湖野營訓練行前總檢查', type: 'qingguang', isOvernight: false, teacherDetails: '加羅湖 3D2N 野營訓練行前總檢查！驗收重裝打包與公裝完整度。' },
+        { date: '2026-10-09', shortTitle: '國慶日補假', fullTitle: '國慶日補假', type: 'holiday', isOvernight: false },
+        { date: '2026-10-10', shortTitle: '國慶日 (連假)', fullTitle: '國慶日 (國慶連假)', type: 'holiday', isOvernight: false },
+        
+        // 晴光班加羅湖三天兩夜（移地過夜）
+        { date: '2026-10-12', shortTitle: '⛺【晴光班】加羅湖野營 (D1)', fullTitle: '晴光班 加羅湖 3D2N 野營訓練 Day 1 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '加羅湖野營訓練第一天。觀察負重步態、團隊互助與紮營。' },
+        { date: '2026-10-13', shortTitle: '⛺【晴光班】加羅湖野營 (D2)', fullTitle: '晴光班 加羅湖 3D2N 野營訓練 Day 2 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '加羅湖野營訓練第二天：陡升步道訓練、高山營地炊事。' },
+        { date: '2026-10-14', shortTitle: '⛺【晴光班】加羅湖野營 (D3)', fullTitle: '晴光班 加羅湖 3D2N 野營訓練 Day 3 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '加羅湖野營訓練第三天：LNT無痕山林復原、安全下山。' },
+        
+        // 晨月班加羅湖三天兩夜（移地過夜）
+        { date: '2026-10-20', shortTitle: '⛺【晨月班】加羅湖野營 (D1)', fullTitle: '晨月班 加羅湖 3D2N 野營訓練 Day 1 (秋十週/移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '晨月班加羅湖野營訓練第一天！重裝爬升與營地炊事。' },
+        { date: '2026-10-21', shortTitle: '⛺【晨月班】加羅湖野營 (D2)', fullTitle: '晨月班 加羅湖 3D2N 野營訓練 Day 2 (移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '晨月班加羅湖野營訓練第二天：陡升地形挑戰與營地生活。' },
+        { date: '2026-10-22', shortTitle: '⛺【晨月班】加羅湖野營 (D3)', fullTitle: '晨月班 加羅湖 3D2N 野營訓練 Day 3 (移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '晨月班加羅湖野營訓練第三天：LNT環境復原與安全下山。' },
+        
+        // 全校秋假
+        { date: '2026-10-24', shortTitle: '全校秋假開始', fullTitle: '全校秋假開始 (10/24-11/06)', type: 'holiday', isOvernight: false },
+        { date: '2026-10-25', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-10-26', shortTitle: '光復節補假 (秋假)', fullTitle: '光復節補假 (全校秋假中)', type: 'holiday', isOvernight: false },
+        { date: '2026-10-27', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-10-28', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-10-29', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-10-30', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-10-31', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+
+        // 2026/11 (秋假續)
+        { date: '2026-11-01', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-11-02', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-11-03', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-11-04', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-11-05', shortTitle: '全校秋假中', fullTitle: '全校秋假中', type: 'holiday', isOvernight: false },
+        { date: '2026-11-06', shortTitle: '全校秋假中', fullTitle: '全校秋假中 (秋假最後一天)', type: 'holiday', isOvernight: false },
+        { date: '2026-11-07', shortTitle: '冬學期開學', fullTitle: '冬季家庭工作日 (冬季學期開學)', type: 'school', isOvernight: false },
+        { date: '2026-11-12', shortTitle: '晨圈【晴光班】行前裝檢與確認', fullTitle: '晴光班 嘉明湖大挑戰行前裝檢與確認 (D-3)', type: 'qingguang', isOvernight: false, teacherDetails: '晨圈時段：嘉明湖 5D4N 行前晨圈最終裝檢與無線電 (145.0MHz) 測試。' },
+        { date: '2026-11-13', shortTitle: '晨圈【晴光班】行前裝檢與確認', fullTitle: '晴光班 嘉明湖大挑戰行前裝檢與確認 (D-2)', type: 'qingguang', isOvernight: false, teacherDetails: '晨圈時段：嘉明湖大挑戰前最後一日行前裝檢確認與氣象追蹤。' },
+
+        // 晴光班嘉明湖 5D4N 大挑戰（移地過夜）
+        { date: '2026-11-15', shortTitle: '🏔️【晴光班】嘉明湖 5D4N (D1)', fullTitle: '晴光班 戒茂斯上嘉明湖大挑戰 Day 1 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '羅東->池上->戒茂斯登山口 (H12:00) 敬山儀式後出發至新武呂溪底營地。' },
+        { date: '2026-11-16', shortTitle: '🏔️【晴光班】嘉明湖 5D4N (D2)', fullTitle: '晴光班 戒茂斯上嘉明湖大挑戰 Day 2 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '新武呂溪底->高爾夫球場->嘉明湖妹池營地 (H3140m, 宿)。' },
+        { date: '2026-11-17', shortTitle: '🏔️【晴光班】嘉明湖 5D4N (D3)', fullTitle: '晴光班 戒茂斯上嘉明湖大挑戰 Day 3 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '妹池營地輕裝巡禮嘉明湖 (Cidanuman Buan) 與登頂三叉山 (H3496m)。' },
+        { date: '2026-11-18', shortTitle: '🏔️【晴光班】嘉明湖 5D4N (D4)', fullTitle: '晴光班 戒茂斯上嘉明湖大挑戰 Day 4 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '妹池營地下降回到新武呂溪營地，進行森林探索與動物追蹤。' },
+        { date: '2026-11-19', shortTitle: '🏔️【晴光班】嘉明湖 5D4N (D5)', fullTitle: '晴光班 戒茂斯上嘉明湖大挑戰 Day 5 (移地過夜)', type: 'qingguang', isOvernight: true, teacherDetails: '新武呂溪營地->戒茂斯登山口謝山儀式->下馬民宿盥洗->池上->返抵羅東。' },
+
+        // 2026/12 (晨月班嘉明湖 5D4N 大挑戰 - 精確對齊 12/07(一) ~ 12/11(五) 五天獨立日曆)
+        { date: '2026-12-07', shortTitle: '🏔️【晨月班】嘉明湖 5D4N (D1)', fullTitle: '晨月班 戒茂斯上嘉明湖 5D4N 大挑戰 Day 1 (冬五週/移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '晨月班冬五週戶外山行大挑戰！5天4夜戒茂斯往嘉明湖。<br><b>Day 1：</b>羅東->池上->戒茂斯登山口 (H12:00) 敬山儀式後出發至新武呂溪底營地紮營。' },
+        { date: '2026-12-08', shortTitle: '🏔️【晨月班】嘉明湖 5D4N (D2)', fullTitle: '晨月班 戒茂斯上嘉明湖 5D4N 大挑戰 Day 2 (移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '<b>Day 2：</b>新武呂溪底->排球場->高爾夫球場->嘉明湖妹池營地 (H3140m, 宿)。觀察學生高山反應。' },
+        { date: '2026-12-09', shortTitle: '🏔️【晨月班】嘉明湖 5D4N (D3)', fullTitle: '晨月班 戒茂斯上嘉明湖 5D4N 大挑戰 Day 3 (移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '<b>Day 3：</b>妹池營地輕裝巡禮嘉明湖 (Cidanuman Buan) 與登頂三叉山 (H3496m)，夜間暗空觀星。' },
+        { date: '2026-12-10', shortTitle: '🏔️【晨月班】嘉明湖 5D4N (D4)', fullTitle: '晨月班 戒茂斯上嘉明湖 5D4N 大挑戰 Day 4 (移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '<b>Day 4：</b>妹池營地下降回到新武呂溪營地，進行森林探索與團體回顧。' },
+        { date: '2026-12-11', shortTitle: '🏔️【晨月班】嘉明湖 5D4N (D5)', fullTitle: '晨月班 戒茂斯上嘉明湖 5D4N 大挑戰 Day 5 (移地過夜)', type: 'chenyue', isOvernight: true, teacherDetails: '<b>Day 5：</b>新武呂溪營地->戒茂斯登山口謝山儀式->下馬民宿盥洗->池上->返抵羅東放學。' },
+        { date: '2026-12-18', shortTitle: '全校冬季節慶', fullTitle: '全校冬季節慶', type: 'school', isOvernight: false },
+        { date: '2026-12-25', shortTitle: '行憲紀念日放假', fullTitle: '行憲紀念日放假 (連假)', type: 'holiday', isOvernight: false },
+
+        // 2027/01
+        { date: '2027-01-01', shortTitle: '元旦放假', fullTitle: '元旦放假 (元旦連假)', type: 'holiday', isOvernight: false },
+        { date: '2027-01-10', shortTitle: '全校寒假開始', fullTitle: '全校寒假開始', type: 'holiday', isOvernight: false },
+
+        // 2027/02
+        { date: '2027-02-04', shortTitle: '小年夜 (寒假)', fullTitle: '小年夜 (寒假中)', type: 'holiday', isOvernight: false },
+        { date: '2027-02-05', shortTitle: '除夕放假', fullTitle: '農曆除夕放假', type: 'holiday', isOvernight: false },
+        { date: '2027-02-06', shortTitle: '春節初一', fullTitle: '農曆春節初一', type: 'holiday', isOvernight: false },
+        { date: '2027-02-13', shortTitle: '春季家庭工作日', fullTitle: '春季家庭工作日 (春季學期開學)', type: 'school', isOvernight: false },
+        { date: '2027-02-28', shortTitle: '和平紀念日放假', fullTitle: '和平紀念日放假', type: 'holiday', isOvernight: false },
+
+        // 2027/03 & 04 & 05
+        { date: '2027-03-01', shortTitle: '和平紀念日補假', fullTitle: '和平紀念日補假', type: 'holiday', isOvernight: false },
+        { date: '2027-03-26', shortTitle: '全校春季節慶', fullTitle: '全校春季節慶', type: 'school', isOvernight: false },
+        { date: '2027-04-04', shortTitle: '兒童節 (連假)', fullTitle: '兒童節 (清明兒童連假)', type: 'holiday', isOvernight: false },
+        { date: '2027-04-05', shortTitle: '清明節放假', fullTitle: '清明節放假', type: 'holiday', isOvernight: false },
+        { date: '2027-04-24', shortTitle: '全校春假開始', fullTitle: '全校春假開始 (至05/07)', type: 'holiday', isOvernight: false },
+        { date: '2027-05-01', shortTitle: '勞動節 (春假)', fullTitle: '勞動節 (全校春假中)', type: 'holiday', isOvernight: false },
+        { date: '2027-05-08', shortTitle: '夏季家庭工作日', fullTitle: '夏季家庭工作日 (夏季學期開學)', type: 'school', isOvernight: false },
+
+        // 2027/06 & 07
+        { date: '2027-06-09', shortTitle: '端午節放假', fullTitle: '端午節放假', type: 'holiday', isOvernight: false },
+        { date: '2027-07-04', shortTitle: '全校暑假開始', fullTitle: '全校暑假開始', type: 'holiday', isOvernight: false }
+    ];
+
+    let currentYear = 2026;
+    let currentMonth = 8;
+    let activeFilter = 'all';
+    let isTeacherLoggedIn = false;
+
+    // 頁尾隱密暗門登入觸發
+    function triggerSecretLogin() {
+        if (!isTeacherLoggedIn) {
+            const inputEmail = prompt("請驗證電子郵件以解鎖視圖:", "");
+            if (inputEmail) {
+                if (inputEmail.trim().toLowerCase() === AUTHORIZED_TEACHER_EMAIL) {
+                    isTeacherLoggedIn = true;
+                    alert("認證成功！已解鎖陳冠錡老師專屬私密備課細節。");
+                } else {
+                    alert("驗證不符。保持一般檢視模式。");
+                }
+            }
+        } else {
+            isTeacherLoggedIn = false;
+            alert("已切換回一般共享檢視模式。");
+        }
+        renderMilestoneList();
+    }
+
+    function renderCalendar() {
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        document.getElementById('monthDisplay').innerText = `${currentYear} 年 ${currentMonth} 月`;
+
+        const weekdays = ['日 (Sun)', '一 (Mon)', '二 (Tue)', '三 (Wed)', '四 (Thu)', '五 (Fri)', '六 (Sat)'];
+        weekdays.forEach((wd, idx) => {
+            const header = document.createElement('div');
+            header.className = `weekday-header ${idx === 0 || idx === 6 ? 'weekend' : ''}`;
+            header.innerText = wd;
+            grid.appendChild(header);
+        });
+
+        const firstDay = new Date(currentYear, currentMonth - 1, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'day-cell other-month';
+            grid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const cell = document.createElement('div');
+            const dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dayOfWeek = new Date(currentYear, currentMonth - 1, day).getDay();
+
+            const dayEvents = eventsData.filter(e => e.date === dateStr);
+            const hasOvernight = dayEvents.some(e => e.isOvernight);
+
+            cell.className = `day-cell ${dayOfWeek === 0 || dayOfWeek === 6 ? 'weekend' : ''} ${hasOvernight ? 'overnight-day' : ''}`;
+            cell.id = `day-cell-${dateStr}`;
+
+            const numDiv = document.createElement('div');
+            numDiv.className = 'day-number';
+            numDiv.innerText = day;
+            cell.appendChild(numDiv);
+
+            const evtContainer = document.createElement('div');
+            evtContainer.className = 'event-list';
+
+            dayEvents.forEach(evt => {
+                if (activeFilter !== 'all' && evt.type !== activeFilter) return;
+
+                const evtDiv = document.createElement('div');
+                
+                let classType = `event-${evt.type}`;
+                if (evt.isOvernight) {
+                    classType = `event-overnight-${evt.type}`;
+                }
+
+                evtDiv.className = `event-item ${classType}`;
+                evtDiv.innerText = evt.shortTitle || evt.title;
+                evtDiv.onclick = () => handleEventClick(evt);
+                evtContainer.appendChild(evtDiv);
+            });
+
+            cell.appendChild(evtContainer);
+            grid.appendChild(cell);
+        }
+    }
+
+    function renderMilestoneList() {
+        const listContainer = document.getElementById('milestoneList');
+        listContainer.innerHTML = '';
+
+        const outdoorEvents = eventsData.filter(e => e.type === 'qingguang' || e.type === 'chenyue');
+        outdoorEvents.forEach(evt => {
+            if (activeFilter !== 'all' && evt.type !== activeFilter) return;
+
+            const card = document.createElement('div');
+            
+            let cardExtraClass = evt.type === 'chenyue' ? 'card-chenyue' : '';
+            if (evt.isOvernight) {
+                cardExtraClass += evt.type === 'chenyue' ? ' card-overnight-chenyue' : ' card-overnight-qingguang';
+            }
+
+            card.className = `milestone-card ${cardExtraClass}`;
+            card.onclick = () => handleEventClick(evt);
+
+            const dateParts = evt.date.split('-');
+            const monthDayStr = `${dateParts[1]}/${dateParts[2]}`;
+
+            card.innerHTML = `
+                <h3>${monthDayStr} ${evt.shortTitle}</h3>
+                <p>${evt.fullTitle}</p>
+                <div class="action-hint">點擊跳轉月曆位置 ➔</div>
+            `;
+            listContainer.appendChild(card);
+        });
+    }
+
+    function handleEventClick(evt) {
+        jumpToDate(evt.date);
+
+        if (isTeacherLoggedIn && evt.teacherDetails) {
+            showModal(evt.fullTitle || evt.shortTitle, evt.teacherDetails);
+        }
+    }
+
+    function jumpToDate(targetDateStr) {
+        const parts = targetDateStr.split('-');
+        const targetYear = parseInt(parts[0], 10);
+        const targetMonth = parseInt(parts[1], 10);
+
+        if (currentYear !== targetYear || currentMonth !== targetMonth) {
+            currentYear = targetYear;
+            currentMonth = targetMonth;
+            renderCalendar();
+        }
+
+        setTimeout(() => {
+            const targetCell = document.getElementById(`day-cell-${targetDateStr}`);
+            if (targetCell) {
+                targetCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                targetCell.classList.remove('highlight-pulse');
+                void targetCell.offsetWidth;
+                targetCell.classList.add('highlight-pulse');
+                
+                setTimeout(() => {
+                    targetCell.classList.remove('highlight-pulse');
+                }, 3000);
+            }
+        }, 100);
+    }
+
+    function showModal(title, content) {
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalBody').innerHTML = content;
+        document.getElementById('detailModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('detailModal').classList.remove('active');
+    }
+
+    function changeMonth(delta) {
+        currentMonth += delta;
+        if (currentMonth > 12) { currentMonth = 1; currentYear++; }
+        else if (currentMonth < 1) { currentMonth = 12; currentYear--; }
+        renderCalendar();
+    }
+
+    function filterEvents(type, btnEl) {
+        activeFilter = type;
+        document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+        renderCalendar();
+        renderMilestoneList();
+    }
+
+    // 初始化渲染
+    renderCalendar();
+    renderMilestoneList();
+</script>
+
+</body>
+</html>
